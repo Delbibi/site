@@ -1320,14 +1320,13 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
                 'Annee;Eau_EUR;Assainissement_EUR;Taxes_EUR;Total_TTC_EUR;Consommation_m3;Cout_EUR_par_m3',
                 '2025;372,36;311,21;63,20;746,77;123,31;6,06',
                 '2026;168,35;170,08;27,90;366,33;55,00;6,66',
-                'Abo 2026-2027;0,00;72,62;0,00;72,62;;'
             ].join('\r\n');
 
             const blob = new Blob(['\uFEFF' + template], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'modele_acqua.csv';
+            a.download = 'modele.csv';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
