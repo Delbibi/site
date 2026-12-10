@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acqua di ARSALE — Il Tricolore</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        carrara: '#F8F9FA',
+                        marble: '#F1F5F9',
+                        ink: '#111827',
+                        itGreen: '#009246',
+                        itRed: '#CE2B37',
+                        azzurro: '#0066B2',
+                        slateTax: '#475569',
+                        borderCarrara: '#E2E8F0',
+                    },
+                    boxShadow: {
+                        'carrara': '0 10px 30px -10px rgba(17, 24, 39, 0.06), 0 4px 12px -4px rgba(17, 24, 39, 0.03)',
+                        'carrara-hover': '0 16px 36px -10px rgba(17, 24, 39, 0.11)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F9FA;
+            color: #111827;
+            /* Subtiles nuances évoquant le marbre blanc de Carrare et le drapeau tricolore */
+            background-image:
+                radial-gradient(at 10% 0%, rgba(0, 146, 70, 0.045) 0px, transparent 48%),
+                radial-gradient(at 90% 5%, rgba(206, 43, 55, 0.045) 0px, transparent 48%),
+                radial-gradient(at 50% 100%, rgba(0, 102, 178, 0.04) 0px, transparent 55%);
+        }
+
+        /* Bandeau supérieur tricolore italien de 5 px */
+        .italian-tricolore-bar {
+            height: 5px;
+            background: linear-gradient(
+                90deg,
+                #009246 0%,
+                #009246 33.33%,
+                #FFFFFF 33.33%,
+                #FFFFFF 66.66%,
+                #CE2B37 66.66%,
+                #CE2B37 100%
+            );
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Cartes marbre blanc */
+        .marble-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 10px 30px -10px rgba(17, 24, 39, 0.06), 0 4px 12px -4px rgba(17, 24, 39, 0.03);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .marble-card:hover {
+            border-color: #CBD5E1;
+            box-shadow: 0 16px 36px -10px rgba(17, 24, 39, 0.10);
+        }
+
+        /* Bordures supérieures accentuées pour les cartes KPI */
+        .kpi-accent-green { border-top: 4px solid #009246; }
+        .kpi-accent-white { border-top: 4px solid #0066B2; }
+        .kpi-accent-red   { border-top: 4px solid #CE2B37; }
+        .kpi-accent-blue  { border-top: 4px solid #111827; }
+
+        /* État actif lors du glisser-déposer d'un fichier CSV */
+        .drop-zone-active {
+            border-color: #009246 !important;
+            background-color: rgba(0, 146, 70, 0.05) !important;
+            transform: scale(1.005);
+        }
+
+        /* Barre de défilement personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #009246;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-itGreen selection:text-white">
+
+    <!-- Bandeau tricolore supérieur (5 px) -->
+    <div class="italian-tricolore-bar w-full sticky top-0 z-50" aria-hidden="true"></div>
+
+    <!-- Bannière de notification non bloquante (remplace alert()) -->
+    <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-white text-ink px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-200 flex items-center gap-3 max-w-md relative overflow-hidden">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-itGreen via-slate-200 to-itRed"></div>
+            <span id="toastIcon" class="text-itGreen pl-1 shrink-0"></span>
+            <div>
+                <p id="toastTitle" class="text-sm font-bold tracking-wide text-ink"></p>
+                <p id="toastMessage" class="text-xs text-slate-600 mt-0.5"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête principal -->
+    <header class="bg-white text-ink border-b border-slate-200 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#009246 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="flex items-start gap-4">
+                    <!-- Emblème tricolore -->
+                    <div class="hidden sm:flex flex-col items-center justify-center w-12 h-14 rounded-xl border border-slate-200 shadow-sm bg-carrara p-1.5 shrink-0 mt-1" title="Acqua di ARSALE — Il Tricolore">
+                        <div class="w-full h-full rounded-lg overflow-hidden grid grid-cols-3 border border-slate-200/80">
+                            <span class="bg-itGreen"></span>
+                            <span class="bg-white"></span>
+                            <span class="bg-itRed"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] mb-1.5">
+                            <span class="inline-flex h-2.5 w-5 rounded-sm overflow-hidden border border-slate-300">
+                                <span class="w-1/3 bg-itGreen"></span>
+                                <span class="w-1/3 bg-white"></span>
+                                <span class="w-1/3 bg-itRed"></span>
+                            </span>
+                            <span class="text-itGreen">Il Tricolore</span>
+                            <span class="text-slate-300">&bull;</span>
+                            <span class="text-itRed">Marmo di Carrara</span>
+                            <span class="text-slate-300">&bull;</span>
+                            <span class="text-azzurro">Squadra Azzurra</span>
+                        </div>
+
+                        <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                            Acqua di ARSALE
+                        </h1>
+
+                        <p class="text-slate-600 text-sm mt-1.5">
+                            Analisi Storica dei Consumi &amp; Spese Idriche &bull; 2011–2027 &bull; 33 Fatture Attive
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="btnResetDefault" type="button" class="px-3.5 py-2.5 rounded-xl bg-carrara hover:bg-slate-100 text-ink border border-slate-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-itGreen"></i>
+                        <span>Données 2011–2027</span>
+                    </button>
+
+                    <button id="btnDownloadTemplate" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="file-down" class="w-4 h-4 text-azzurro"></i>
+                        <span>Modèle CSV</span>
+                    </button>
+
+                    <label for="csvFileInput" class="px-4 py-2.5 rounded-xl bg-itGreen hover:bg-[#007a3a] text-white shadow-md shadow-itGreen/20 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Importer un CSV</span>
+                        <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv" class="hidden">
+                    </label>
+
+                    <button id="btnExportCsv" type="button" class="px-4 py-2.5 rounded-xl bg-itRed hover:bg-[#b5222d] text-white shadow-md shadow-itRed/20 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Exporter CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Corps principal du tableau de bord -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Zone d'import CSV + Filtres chronologiques -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- Glisser-déposer CSV -->
+            <div id="dropZone" tabindex="0" role="button" aria-label="Importer un fichier CSV par glisser-déposer ou clic" class="lg:col-span-5 marble-card rounded-2xl p-5 border-2 border-dashed border-slate-300 hover:border-itGreen focus:outline-none focus:border-itGreen flex flex-col justify-between cursor-pointer group">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl bg-itGreen/10 text-itGreen group-hover:bg-itGreen group-hover:text-white transition-colors shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="font-serif text-lg font-bold text-ink">Importation CSV</h2>
+                            <span id="sourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-itGreen/10 text-itGreen border border-itGreen/20">
+                                33 factures actives
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Glissez-déposez un fichier <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.csv</code> ou <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.txt</code>. Séparateurs <code class="font-mono">;</code> ou <code class="font-mono">,</code>, virgule ou point décimal, UTF-8 ou ISO-8859-1 supportés. Les lignes <code class="font-mono">Total</code> sont ignorées automatiquement.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span id="activeFileName" class="text-slate-700 font-medium truncate">
+                        Source active : acqua_di_arsale_2011_2027.csv
+                    </span>
+                    <button type="button" id="btnTriggerUpload" class="text-itGreen font-bold hover:underline shrink-0 ml-2 cursor-pointer">
+                        Choisir un fichier &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtres interactifs -->
+            <div class="lg:col-span-7 marble-card rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-itRed"></i>
+                        <h2 class="font-serif text-lg font-bold text-ink">Filtres &amp; Périmètre Temporel</h2>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-preset="all" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-itGreen text-white transition cursor-pointer">
+                            Tout (2011–2027)
+                        </button>
+                        <button type="button" data-preset="full-years" class="preset-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            Années pleines (2012–2025)
+                        </button>
+                        <button type="button" data-preset="last-5" class="preset-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                            5 dernières pleines (2021–2025)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label for="selectStartYear" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Année de début</label>
+                        <select id="selectStartYear" class="w-full rounded-xl bg-carrara border border-slate-200 px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:border-itGreen"></select>
+                    </div>
+
+                    <div>
+                        <label for="selectEndYear" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Année de fin</label>
+                        <select id="selectEndYear" class="w-full rounded-xl bg-carrara border border-slate-200 px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:border-itGreen"></select>
+                    </div>
+
+                    <div>
+                        <label class="inline-flex items-center gap-2.5 w-full cursor-pointer select-none bg-carrara px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 transition">
+                            <input id="toggleIncludeFuture" type="checkbox" checked class="w-4 h-4 rounded accent-itGreen cursor-pointer">
+                            <span class="text-xs font-semibold text-ink">Inclure Abo 2026–2027</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 Cartes KPI -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 animate-fade-up">
+            <!-- KPI 1 -->
+            <div class="marble-card kpi-accent-green rounded-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Dépenses TTC</span>
+                    <div class="p-2 rounded-xl bg-itGreen/10 text-itGreen">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiTotalTtc" class="font-serif text-3xl font-bold text-ink tabular-nums">9 537,69 €</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Moyenne année pleine :</span>
+                    <span id="kpiAvgAnnualCost" class="font-bold text-itGreen tabular-nums">619,43 € / an</span>
+                </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="marble-card kpi-accent-white rounded-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Volume Consommé</span>
+                    <div class="p-2 rounded-xl bg-azzurro/10 text-azzurro">
+                        <i data-lucide="droplets" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiTotalVolume" class="font-serif text-3xl font-bold text-ink tabular-nums">1 560,00 m³</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Moyenne année pleine :</span>
+                    <span id="kpiAvgAnnualVol" class="font-bold text-azzurro tabular-nums">103,36 m³ / an</span>
+                </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="marble-card kpi-accent-red rounded-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Coût Moyen / m³</span>
+                    <div class="p-2 rounded-xl bg-itRed/10 text-itRed">
+                        <i data-lucide="scale" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiUnitCost" class="font-serif text-3xl font-bold text-ink tabular-nums">6,11 €</span>
+                    <span class="text-xs font-semibold text-slate-500">/ m³ TTC</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Extrêmes observés :</span>
+                    <span id="kpiMinMaxUnit" class="font-bold text-itRed tabular-nums">5,44 € – 6,66 €</span>
+                </div>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="marble-card kpi-accent-blue rounded-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Repère INSEE (120 m³/an)</span>
+                    <div class="p-2 rounded-xl bg-slate-100 text-ink">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiInseeDiff" class="font-serif text-3xl font-bold text-itGreen tabular-nums">-13,9 %</span>
+                    <span class="text-xs font-semibold text-slate-500">d'écart moyen</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Estimation journalière :</span>
+                    <span id="kpiDailyLiters" class="font-bold text-ink tabular-nums">283 L / jour</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Graphiques ligne 1 : Dépenses empilées + Volume m³ & Répartition structurelle -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 marble-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-itGreen">Chronologie &amp; Volumes</span>
+                        <h3 class="font-serif text-xl font-bold text-ink">Dépenses Empilées (€ TTC) &amp; Consommation (m³)</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-itGreen"></span>Eau</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-itRed"></span>Assainissement</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slateTax"></span>Taxes</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-azzurro"></span>Volume m³</span>
+                    </div>
+                </div>
+                <div class="relative h-80 w-full">
+                    <canvas id="chartMainCombo"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 marble-card rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-itRed">Répartition Structurelle</span>
+                    <h3 class="font-serif text-xl font-bold text-ink">Ventilation des Postes</h3>
+                    <p class="text-xs text-slate-500 mt-1">Poids de l'eau potable, de l'assainissement et des taxes sur la sélection.</p>
+                </div>
+
+                <div class="relative h-56 w-full my-4 flex items-center justify-center">
+                    <canvas id="chartBreakdown"></canvas>
+                </div>
+
+                <div id="breakdownLegend" class="space-y-2.5 pt-3 border-t border-slate-100 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- Graphiques ligne 2 : Coût unitaire €/m³ & Comparaison seuil INSEE 120 m³ -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 marble-card rounded-2xl p-6">
+                <div class="mb-4">
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-azzurro">Tarification Unitaire</span>
+                    <h3 class="font-serif text-xl font-bold text-ink">Évolution du Coût Unitaire (€ / m³)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Ratio Total TTC / Consommation m³ par période.</p>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="chartUnitCost"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 marble-card rounded-2xl p-6">
+                <div class="mb-4">
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-itGreen">Comparaison Seuil INSEE (120 m³)</span>
+                    <h3 class="font-serif text-xl font-bold text-ink">Consommation Annuelle vs Repère 120 m³</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Vert Italie (&le; 120 m³) ou Rouge Carmin (&gt; 120 m³).</p>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="chartBenchmark"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Synthèse analytique automatique -->
+        <section class="marble-card rounded-2xl p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-itGreen via-slate-200 to-itRed"></div>
+            <div class="flex items-center gap-3 mb-4 pt-1">
+                <div class="p-2 rounded-xl bg-carrara border border-slate-200 text-itGreen">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="font-serif text-lg font-bold text-ink">Synthèse Analytique</h3>
+                    <p class="text-xs text-slate-500">Points saillants calculés automatiquement sur les données filtrées</p>
+                </div>
+            </div>
+            <div id="insightsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- Tableau détaillé triable -->
+        <section class="marble-card rounded-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-itRed">Registre Complet</span>
+                    <h3 class="font-serif text-xl font-bold text-ink">Détail par Année &amp; Période</h3>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="tableSearchInput" type="text" placeholder="Rechercher une période..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-carrara border border-slate-200 text-xs font-medium text-ink focus:outline-none focus:border-itGreen">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-carrara border-b border-slate-200 text-slate-700 text-[11px] font-bold uppercase tracking-wider select-none">
+                            <th data-sort="sortKey" class="py-3.5 px-4 cursor-pointer hover:text-itGreen transition">
+                                <div class="flex items-center gap-1.5"><span>Période / Année</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="eau" class="py-3.5 px-4 text-right cursor-pointer hover:text-itGreen transition">
+                                <div class="flex items-center justify-end gap-1.5"><span class="w-2 h-2 rounded-full bg-itGreen"></span><span>Eau (€)</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="assainissement" class="py-3.5 px-4 text-right cursor-pointer hover:text-itRed transition">
+                                <div class="flex items-center justify-end gap-1.5"><span class="w-2 h-2 rounded-full bg-itRed"></span><span>Assain. (€)</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="taxes" class="py-3.5 px-4 text-right cursor-pointer hover:text-ink transition">
+                                <div class="flex items-center justify-end gap-1.5"><span>Taxes (€)</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="totalTtc" class="py-3.5 px-4 text-right cursor-pointer hover:text-ink transition">
+                                <div class="flex items-center justify-end gap-1.5"><span>Total TTC (€)</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="volume" class="py-3.5 px-4 text-right cursor-pointer hover:text-azzurro transition">
+                                <div class="flex items-center justify-end gap-1.5"><span>Consommation (m³)</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th data-sort="unitCost" class="py-3.5 px-4 text-right cursor-pointer hover:text-azzurro transition">
+                                <div class="flex items-center justify-end gap-1.5"><span>Coût / m³</span><i data-lucide="arrow-up-down" class="w-3 h-3 opacity-60"></i></div>
+                            </th>
+                            <th class="py-3.5 px-4 text-right">Var. Vol.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                    <tfoot id="dataTableFoot" class="bg-carrara border-t-2 border-slate-300 font-bold text-xs sm:text-sm text-ink"></tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="border-t border-slate-200 bg-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex h-2.5 w-4 rounded-2xs overflow-hidden border border-slate-300">
+                    <span class="w-1/3 bg-itGreen"></span>
+                    <span class="w-1/3 bg-white"></span>
+                    <span class="w-1/3 bg-itRed"></span>
+                </span>
+                <span class="font-serif italic font-bold text-ink">Acqua di ARSALE — Il Tricolore</span>
+                <span>&bull;</span>
+                <span>2011–2027 &bull; 33 Fatture Attive</span>
+            </div>
+            <div>
+                Analyse locale dans le navigateur &bull; Export CSV pris en charge
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Jeu de données préchargé exact (2011 à 2027, 33 factures actives)
+         * Format CSV français (séparateur point-virgule, virgule décimale)
+         */
+        const DEFAULT_CSV_CONTENT = `Annee;Eau_EUR;Assainissement_EUR;Taxes_EUR;Total_TTC_EUR;Consommation_m3;Cout_EUR_par_m3
+2011;218,30;134,18;21,97;374,45;58,00;6,46
+2012;327,29;243,29;54,56;625,14;115,00;5,44
+2013;274,92;199,83;38,90;513,64;85,00;6,04
+2014;291,91;212,05;41,77;545,73;89,00;6,13
+2015;356,56;255,69;57,22;669,47;113,00;5,92
+2016;317,99;220,87;33,07;571,93;94,60;6,05
+2017;313,53;223,01;47,79;584,33;93,84;6,23
+2018;328,94;238,08;29,24;596,26;95,86;6,22
+2019;415,46;296,86;40,10;752,42;126,40;5,95
+2020;332,65;260,12;43,74;636,51;107,30;5,93
+2021;337,76;263,68;44,21;645,65;108,20;5,97
+2022;308,98;251,47;40,53;600,98;97,13;6,19
+2023;291,64;249,01;38,46;579,11;91,86;6,30
+2024;332,00;277,31;47,03;656,34;106,50;6,16
+2025;372,36;311,21;63,20;746,77;123,31;6,06
+2026;168,35;170,08;27,90;366,33;55,00;6,66
+Abo 2026-2027;0,00;72,62;0,00;72,62;;
+Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
+
+        const state = {
+            rawRecords: [],
+            filteredRecords: [],
+            startYear: null,
+            endYear: null,
+            includeFuture: true,
+            searchQuery: '',
+            sortCol: 'sortKey',
+            sortDir: 'asc',
+            charts: {
+                combo: null,
+                breakdown: null,
+                unitCost: null,
+                benchmark: null
+            }
+        };
+
+        // Formateurs français
+        const fmtEur = (val) => {
+            if (val === null || val === undefined || Number.isNaN(val)) return '—';
+            return new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(val);
+        };
+
+        const fmtNum = (val, decimals = 2) => {
+            if (val === null || val === undefined || Number.isNaN(val)) return '—';
+            return new Intl.NumberFormat('fr-FR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(val);
+        };
+
+        // Affichage d'une notification discrète
+        let toastTimer = null;
+        function showToast(title, message, type = 'success') {
+            const banner = document.getElementById('toastBanner');
+            const titleEl = document.getElementById('toastTitle');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            iconEl.innerHTML = type === 'error'
+                ? '<i data-lucide="alert-circle" class="w-5 h-5 text-itRed"></i>'
+                : '<i data-lucide="check-circle-2" class="w-5 h-5 text-itGreen"></i>';
+            lucide.createIcons();
+
+            banner.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                banner.classList.remove('translate-y-4', 'opacity-0');
+                banner.classList.add('translate-y-0', 'opacity-100');
+            });
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.remove('translate-y-0', 'opacity-100');
+                banner.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => banner.classList.add('hidden'), 300);
+            }, 3800);
+        }
+
+        /**
+         * Analyse d'un nombre acceptant virgule ou point décimal et espaces insécables
+         * Retourne null si vide / non numérique (ex: m3 null sur Abo 2026-2027)
+         */
+        function parseFlexibleNumber(raw) {
+            if (raw === undefined || raw === null) return null;
+            let cleaned = String(raw)
+                .replace(/\u00A0/g, '')
+                .replace(/\s+/g, '')
+                .replace(/€/g, '')
+                .replace(/m³|m3/gi, '')
+                .trim();
+
+            if (cleaned === '' || cleaned === '-' || cleaned === '—' || cleaned.toLowerCase() === 'null') {
+                return null;
+            }
+
+            // Si présence d'une virgule et d'un point, déterminer le séparateur décimal
+            if (cleaned.includes(',') && cleaned.includes('.')) {
+                if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+                    cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+                } else {
+                    cleaned = cleaned.replace(/,/g, '');
+                }
+            } else if (cleaned.includes(',')) {
+                cleaned = cleaned.replace(',', '.');
+            }
+
+            const num = Number.parseFloat(cleaned);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        /**
+         * Détection automatique du séparateur (; ou ,) à partir de la première ligne non vide
+         */
+        function detectDelimiter(headerLine) {
+            const semiCount = (headerLine.match(/;/g) || []).length;
+            const commaCount = (headerLine.match(/,/g) || []).length;
+            return semiCount >= commaCount ? ';' : ',';
+        }
+
+        /**
+         * Découpe une ligne CSV en tenant compte des guillemets éventuels
+         */
+        function splitCsvLine(line, delimiter) {
+            const cells = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === delimiter && !inQuotes) {
+                    cells.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            cells.push(current.trim());
+            return cells;
+        }
+
+        /**
+         * Normalisation des en-têtes pour reconnaître plusieurs variantes de colonnes CSV
+         */
+        function resolveColumnIndex(headers, candidates) {
+            const normHeaders = headers.map(h =>
+                h.toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]/g, '')
+            );
+            for (const cand of candidates) {
+                const idx = normHeaders.findIndex(h => h.includes(cand));
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        /**
+         * Parse le texte CSV complet en enregistrements structurés
+         */
+        function parseCsvText(csvText) {
+            if (!csvText || typeof csvText !== 'string') {
+                throw new Error('Le contenu du fichier CSV est vide.');
+            }
+
+            const lines = csvText
+                .replace(/^\uFEFF/, '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l.length > 0);
+
+            if (lines.length < 2) {
+                throw new Error('Le CSV doit contenir une ligne d’en-tête et au moins une ligne de données.');
+            }
+
+            const delimiter = detectDelimiter(lines[0]);
+            const headers = splitCsvLine(lines[0], delimiter);
+
+            const idxAnnee = resolveColumnIndex(headers, ['annee', 'periode', 'year', 'label']);
+            const idxEau = resolveColumnIndex(headers, ['eau', 'water']);
+            const idxAss = resolveColumnIndex(headers, ['assainissement', 'assain', 'ass']);
+            const idxTaxes = resolveColumnIndex(headers, ['taxes', 'taxe', 'tax']);
+            const idxTotal = resolveColumnIndex(headers, ['totalttc', 'total', 'ttc']);
+            const idxVol = resolveColumnIndex(headers, ['consommation', 'm3', 'volume', 'conso']);
+            const idxCout = resolveColumnIndex(headers, ['cout', 'prix', 'unit']);
+
+            const colAnnee = idxAnnee !== -1 ? idxAnnee : 0;
+            const colEau = idxEau !== -1 ? idxEau : 1;
+            const colAss = idxAss !== -1 ? idxAss : 2;
+            const colTaxes = idxTaxes !== -1 ? idxTaxes : 3;
+            const colTotal = idxTotal !== -1 ? idxTotal : 4;
+            const colVol = idxVol !== -1 ? idxVol : 5;
+            const colCout = idxCout !== -1 ? idxCout : 6;
+
+            const records = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = splitCsvLine(lines[i], delimiter);
+                const rawLabel = (cols[colAnnee] || '').replace(/^"+|"+$/g, '').trim();
+                if (!rawLabel) continue;
+
+                // Exclusion automatique des lignes de synthèse "Total"
+                if (/^total\b/i.test(rawLabel)) continue;
+
+                const eau = parseFlexibleNumber(cols[colEau]) ?? 0;
+                const assainissement = parseFlexibleNumber(cols[colAss]) ?? 0;
+                const taxes = parseFlexibleNumber(cols[colTaxes]) ?? 0;
+                const parsedTotal = parseFlexibleNumber(cols[colTotal]);
+                const totalTtc = parsedTotal !== null ? parsedTotal : Number((eau + assainissement + taxes).toFixed(2));
+
+                const parsedVol = parseFlexibleNumber(cols[colVol]);
+                const volume = parsedVol !== null ? parsedVol : 0;
+
+                const parsedCout = parseFlexibleNumber(cols[colCout]);
+                const unitCost = parsedCout !== null
+                    ? parsedCout
+                    : (volume > 0 ? Number((totalTtc / volume).toFixed(2)) : 0);
+
+                const isFuture = /\babo\b/i.test(rawLabel) || /2026-2027|2027/i.test(rawLabel) && volume === 0;
+                const yearMatches = rawLabel.match(/\b(20\d{2})\b/g);
+                let numericYear = yearMatches ? Number.parseInt(yearMatches[yearMatches.length - 1], 10) : 2000 + i;
+
+                // Détermine si l'année est partielle (ex. 2011 début contrat ou 2026 arrêt à juin)
+                const isPartial = !isFuture && (
+                    (numericYear === 2011 && volume < 80) ||
+                    (numericYear === 2026 && volume < 80) ||
+                    /\([^)]*\)/.test(rawLabel)
+                );
+
+                // Clé de tri chronologique : les abonnements futurs passent après les années pleines
+                const sortKey = numericYear + (isFuture ? 0.5 : 0);
+
+                records.push({
+                    rawLabel,
+                    shortLabel: rawLabel,
+                    eau,
+                    assainissement,
+                    taxes,
+                    totalTtc,
+                    volume,
+                    hasVolume: parsedVol !== null,
+                    unitCost,
+                    isFuture,
+                    isPartial,
+                    numericYear,
+                    sortKey,
+                    volDeltaPct: null
+                });
+            }
+
+            if (records.length === 0) {
+                throw new Error('Aucune ligne exploitable détectée dans le fichier CSV.');
+            }
+
+            // Calcul de la variation annuelle de volume (%) par rapport à la période précédente avec volume
+            let prevVol = null;
+            for (const rec of records) {
+                if (rec.volume > 0 && !rec.isFuture) {
+                    if (prevVol !== null && prevVol > 0) {
+                        rec.volDeltaPct = ((rec.volume - prevVol) / prevVol) * 100;
+                    }
+                    prevVol = rec.volume;
+                }
+            }
+
+            return records;
+        }
+
+        /**
+         * Peuple les sélecteurs d'années de début et de fin selon les données chargées
+         */
+        function populateYearSelectors(records) {
+            const years = [...new Set(records.map(r => r.numericYear))].sort((a, b) => a - b);
+            const startSel = document.getElementById('selectStartYear');
+            const endSel = document.getElementById('selectEndYear');
+
+            const optionsHtml = years.map(y => `<option value="${y}">${y}</option>`).join('');
+            startSel.innerHTML = optionsHtml;
+            endSel.innerHTML = optionsHtml;
+
+            state.startYear = years[0];
+            state.endYear = years[years.length - 1];
+            startSel.value = String(state.startYear);
+            endSel.value = String(state.endYear);
+        }
+
+        /**
+         * Applique les filtres actifs et rafraîchit l'ensemble du tableau de bord
+         */
+        function applyFiltersAndRender() {
+            state.filteredRecords = state.rawRecords.filter(r => {
+                if (r.numericYear < state.startYear || r.numericYear > state.endYear) return false;
+                if (r.isFuture && !state.includeFuture) return false;
+                return true;
+            });
+
+            updateKpis();
+            updateCharts();
+            updateInsights();
+            renderTable();
+        }
+
+        /**
+         * Mise à jour des 4 cartes KPI
+         */
+        function updateKpis() {
+            const recs = state.filteredRecords;
+            const totalTtc = recs.reduce((s, r) => s + r.totalTtc, 0);
+            const totalVol = recs.reduce((s, r) => s + r.volume, 0);
+
+            const fullYears = recs.filter(r => !r.isPartial && !r.isFuture && r.volume > 0);
+            const avgBase = fullYears.length > 0 ? fullYears : recs.filter(r => !r.isFuture);
+            const avgCost = avgBase.length > 0
+                ? avgBase.reduce((s, r) => s + r.totalTtc, 0) / avgBase.length
+                : 0;
+            const avgVol = avgBase.length > 0
+                ? avgBase.reduce((s, r) => s + r.volume, 0) / avgBase.length
+                : 0;
+
+            const weightedUnit = totalVol > 0 ? totalTtc / totalVol : 0;
+            const validUnits = recs.filter(r => r.unitCost > 0).map(r => r.unitCost);
+            const minUnit = validUnits.length > 0 ? Math.min(...validUnits) : 0;
+            const maxUnit = validUnits.length > 0 ? Math.max(...validUnits) : 0;
+
+            const dailyLiters = Math.round((avgVol * 1000) / 365);
+            const inseeDiffPct = ((avgVol - 120) / 120) * 100;
+
+            document.getElementById('kpiTotalTtc').textContent = fmtEur(totalTtc);
+            document.getElementById('kpiAvgAnnualCost').textContent = `${fmtEur(avgCost)} / an`;
+
+            document.getElementById('kpiTotalVolume').textContent = `${fmtNum(totalVol, 2)} m³`;
+            document.getElementById('kpiAvgAnnualVol').textContent = `${fmtNum(avgVol, 2)} m³ / an`;
+
+            document.getElementById('kpiUnitCost').textContent = fmtEur(weightedUnit);
+            document.getElementById('kpiMinMaxUnit').textContent = `${fmtEur(minUnit)} – ${fmtEur(maxUnit)}`;
+
+            const inseeEl = document.getElementById('kpiInseeDiff');
+            inseeEl.textContent = `${inseeDiffPct >= 0 ? '+' : ''}${inseeDiffPct.toFixed(1)} %`;
+            inseeEl.className = `font-serif text-3xl font-bold tabular-nums ${inseeDiffPct <= 0 ? 'text-itGreen' : 'text-itRed'}`;
+            document.getElementById('kpiDailyLiters').textContent = `${dailyLiters} L / jour`;
+        }
+
+        /**
+         * Mise à jour des 4 graphiques Chart.js
+         * - Vert Italie (#009246) : Eau & sous seuil INSEE 120 m³
+         * - Rouge Carmin (#CE2B37) : Assainissement & dépassements > 120 m³
+         * - Bleu Squadra Azzurra (#0066B2) : Consommation (m³) & coût unitaire (€/m³)
+         */
+        function updateCharts() {
+            const recs = state.filteredRecords;
+            const labels = recs.map(r => r.shortLabel);
+
+            Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+            Chart.defaults.color = '#334155';
+
+            // 1. Dépenses empilées (€ TTC) + courbe consommation (m³) en Bleu Squadra Azzurra
+            const ctxCombo = document.getElementById('chartMainCombo').getContext('2d');
+            if (state.charts.combo) state.charts.combo.destroy();
+            state.charts.combo = new Chart(ctxCombo, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'Consommation (m³)',
+                            data: recs.map(r => r.volume),
+                            borderColor: '#0066B2',
+                            backgroundColor: '#0066B2',
+                            borderWidth: 3,
+                            pointRadius: 4.5,
+                            pointHoverRadius: 6.5,
+                            pointBackgroundColor: '#FFFFFF',
+                            pointBorderWidth: 2.5,
+                            tension: 0.32,
+                            yAxisID: 'y1',
+                            order: 0
+                        },
+                        {
+                            label: 'Eau (€)',
+                            data: recs.map(r => r.eau),
+                            backgroundColor: '#009246',
+                            borderRadius: { bottomLeft: 4, bottomRight: 4 },
+                            stack: 'depenses',
+                            order: 1
+                        },
+                        {
+                            label: 'Assainissement (€)',
+                            data: recs.map(r => r.assainissement),
+                            backgroundColor: '#CE2B37',
+                            stack: 'depenses',
+                            order: 2
+                        },
+                        {
+                            label: 'Taxes (€)',
+                            data: recs.map(r => r.taxes),
+                            backgroundColor: '#475569',
+                            borderRadius: { topLeft: 4, topRight: 4 },
+                            stack: 'depenses',
+                            order: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            titleColor: '#FFFFFF',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y;
+                                    return ctx.dataset.yAxisID === 'y1'
+                                        ? ` ${ctx.dataset.label} : ${fmtNum(val, 2)} m³`
+                                        : ` ${ctx.dataset.label} : ${fmtEur(val)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: '600', size: 11 } }
+                        },
+                        y: {
+                            stacked: true,
+                            position: 'left',
+                            grid: { color: '#F1F5F9' },
+                            ticks: { callback: (v) => `${v} €` }
+                        },
+                        y1: {
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            suggestedMax: 150,
+                            ticks: {
+                                color: '#0066B2',
+                                font: { weight: '600' },
+                                callback: (v) => `${v} m³`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Répartition structurelle (Donut)
+            const totalEau = recs.reduce((s, r) => s + r.eau, 0);
+            const totalAss = recs.reduce((s, r) => s + r.assainissement, 0);
+            const totalTax = recs.reduce((s, r) => s + r.taxes, 0);
+            const grandTotal = totalEau + totalAss + totalTax;
+
+            const ctxBreak = document.getElementById('chartBreakdown').getContext('2d');
+            if (state.charts.breakdown) state.charts.breakdown.destroy();
+            state.charts.breakdown = new Chart(ctxBreak, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Eau', 'Assainissement', 'Taxes'],
+                    datasets: [{
+                        data: [totalEau, totalAss, totalTax],
+                        backgroundColor: ['#009246', '#CE2B37', '#475569'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
+                                    return ` ${ctx.label} : ${fmtEur(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const breakdownItems = [
+                { label: 'Eau potable', val: totalEau, color: 'bg-itGreen' },
+                { label: 'Assainissement', val: totalAss, color: 'bg-itRed' },
+                { label: 'Taxes', val: totalTax, color: 'bg-slateTax' }
+            ];
+            document.getElementById('breakdownLegend').innerHTML = breakdownItems.map(item => {
+                const pct = grandTotal > 0 ? ((item.val / grandTotal) * 100).toFixed(1) : '0.0';
+                return `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${item.color}"></span>
+                            <span class="text-slate-700 font-medium">${item.label}</span>
+                        </div>
+                        <div class="font-bold text-ink tabular-nums">
+                            ${fmtEur(item.val)} <span class="text-slate-400 font-normal">(${pct}%)</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. Coût unitaire (€/m³) en Bleu Squadra Azzurra (#0066B2)
+            const unitRecs = recs.filter(r => r.unitCost > 0);
+            const ctxUnit = document.getElementById('chartUnitCost').getContext('2d');
+            if (state.charts.unitCost) state.charts.unitCost.destroy();
+            state.charts.unitCost = new Chart(ctxUnit, {
+                type: 'line',
+                data: {
+                    labels: unitRecs.map(r => r.shortLabel),
+                    datasets: [{
+                        label: 'Coût unitaire (€ / m³)',
+                        data: unitRecs.map(r => r.unitCost),
+                        borderColor: '#0066B2',
+                        backgroundColor: 'rgba(0, 102, 178, 0.10)',
+                        fill: true,
+                        borderWidth: 2.5,
+                        pointRadius: 4.5,
+                        pointBackgroundColor: '#0066B2',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 1.5,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: { label: (ctx) => ` Coût unitaire : ${fmtEur(ctx.parsed.y)} / m³` }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            suggestedMin: 4.8,
+                            suggestedMax: 7.0,
+                            grid: { color: '#F1F5F9' },
+                            ticks: { callback: (v) => `${v.toFixed(2)} €` }
+                        }
+                    }
+                }
+            });
+
+            // 4. Comparaison seuil INSEE 120 m³ : Vert Italie (#009246) <= 120, Rouge Carmin (#CE2B37) > 120
+            const volRecs = recs.filter(r => r.volume > 0);
+            const ctxBench = document.getElementById('chartBenchmark').getContext('2d');
+            if (state.charts.benchmark) state.charts.benchmark.destroy();
+            state.charts.benchmark = new Chart(ctxBench, {
+                type: 'bar',
+                data: {
+                    labels: volRecs.map(r => r.shortLabel),
+                    datasets: [
+                        {
+                            label: 'Consommation (m³)',
+                            data: volRecs.map(r => r.volume),
+                            backgroundColor: volRecs.map(r => r.volume > 120 ? '#CE2B37' : '#009246'),
+                            borderRadius: 6
+                        },
+                        {
+                            type: 'line',
+                            label: 'Seuil INSEE (120 m³)',
+                            data: volRecs.map(() => 120),
+                            borderColor: '#111827',
+                            borderDash: [6, 4],
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#F1F5F9' },
+                            ticks: { callback: (v) => `${v} m³` }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Mise à jour des cartes de synthèse analytique
+         */
+        function updateInsights() {
+            const recs = state.filteredRecords.filter(r => r.volume > 0);
+            const allRecs = state.filteredRecords;
+            const container = document.getElementById('insightsGrid');
+
+            if (recs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 col-span-4">Aucune consommation enregistrée sur le périmètre sélectionné.</p>`;
+                return;
+            }
+
+            const peakVol = [...recs].sort((a, b) => b.volume - a.volume)[0];
+            const fullRecs = recs.filter(r => !r.isPartial);
+            const lowVolPool = fullRecs.length > 0 ? fullRecs : recs;
+            const lowVol = [...lowVolPool].sort((a, b) => a.volume - b.volume)[0];
+
+            const over120Count = fullRecs.filter(r => r.volume > 120).length;
+
+            const sumEau = allRecs.reduce((s, r) => s + r.eau, 0);
+            const sumAss = allRecs.reduce((s, r) => s + r.assainissement, 0);
+            const sumTtc = allRecs.reduce((s, r) => s + r.totalTtc, 0);
+            const pEau = sumTtc > 0 ? ((sumEau / sumTtc) * 100).toFixed(1) : '0.0';
+            const pAss = sumTtc > 0 ? ((sumAss / sumTtc) * 100).toFixed(1) : '0.0';
+
+            container.innerHTML = `
+                <div class="p-4 rounded-xl bg-carrara border border-slate-200">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-itRed mb-1">Pic de Consommation</div>
+                    <p class="text-sm font-bold text-ink">${peakVol.shortLabel} &mdash; ${fmtNum(peakVol.volume, 2)} m³</p>
+                    <p class="text-xs text-slate-600 mt-1">Montant TTC : <strong>${fmtEur(peakVol.totalTtc)}</strong> (${fmtEur(peakVol.unitCost)}/m³).</p>
+                </div>
+                <div class="p-4 rounded-xl bg-carrara border border-slate-200">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-itGreen mb-1">Niveau le Plus Bas</div>
+                    <p class="text-sm font-bold text-ink">${lowVol.shortLabel} &mdash; ${fmtNum(lowVol.volume, 2)} m³</p>
+                    <p class="text-xs text-slate-600 mt-1">Soit <strong>${Math.round((lowVol.volume * 1000) / 365)} L/jour</strong> en moyenne.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-carrara border border-slate-200">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-azzurro mb-1">Dépassements INSEE</div>
+                    <p class="text-sm font-bold text-ink">${over120Count} année${over120Count > 1 ? 's' : ''} &gt; 120 m³</p>
+                    <p class="text-xs text-slate-600 mt-1">Sur ${fullRecs.length} année${fullRecs.length > 1 ? 's' : ''} pleine${fullRecs.length > 1 ? 's' : ''} analysée${fullRecs.length > 1 ? 's' : ''}.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-carrara border border-slate-200">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Eau vs Assainissement</div>
+                    <p class="text-sm font-bold text-ink">${pEau}% Eau / ${pAss}% Assain.</p>
+                    <p class="text-xs text-slate-600 mt-1"><strong>${fmtEur(sumEau)}</strong> d'eau et <strong>${fmtEur(sumAss)}</strong> d'assainissement.</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Rendu du tableau détaillé triable
+         */
+        function renderTable() {
+            const tbody = document.getElementById('dataTableBody');
+            const tfoot = document.getElementById('dataTableFoot');
+            const query = state.searchQuery.toLowerCase().trim();
+
+            const rows = state.filteredRecords
+                .filter(r => !query || r.rawLabel.toLowerCase().includes(query))
+                .sort((a, b) => {
+                    const valA = a[state.sortCol];
+                    const valB = b[state.sortCol];
+                    return state.sortDir === 'asc' ? valA - valB : valB - valA;
+                });
+
+            const maxVol = Math.max(...state.rawRecords.map(r => r.volume), 1);
+
+            tbody.innerHTML = rows.map(r => {
+                const barWidth = r.hasVolume ? Math.min(100, Math.round((r.volume / maxVol) * 100)) : 0;
+                const barColor = r.volume > 120 ? 'bg-itRed' : 'bg-itGreen';
+
+                let badge = '';
+                if (r.isFuture) {
+                    badge = `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">Abonnement</span>`;
+                } else if (r.isPartial) {
+                    badge = `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-azzurro/10 text-azzurro">Partiel</span>`;
+                }
+
+                let deltaHtml = '<span class="text-slate-300">—</span>';
+                if (r.volDeltaPct !== null) {
+                    const isUp = r.volDeltaPct > 0;
+                    const cls = isUp ? 'text-itRed' : 'text-itGreen';
+                    const sign = isUp ? '+' : '';
+                    deltaHtml = `<span class="font-bold ${cls}">${sign}${r.volDeltaPct.toFixed(1)}%</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-carrara/90 transition-colors">
+                        <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${r.rawLabel}${badge}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-700 tabular-nums">${fmtEur(r.eau)}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-700 tabular-nums">${fmtEur(r.assainissement)}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-700 tabular-nums">${fmtEur(r.taxes)}</td>
+                        <td class="py-3.5 px-4 text-right font-bold text-ink tabular-nums">${fmtEur(r.totalTtc)}</td>
+                        <td class="py-3.5 px-4 text-right tabular-nums">
+                            ${r.hasVolume ? `
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="font-semibold text-ink">${fmtNum(r.volume, 2)} m³</span>
+                                    <div class="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full ${barColor} rounded-full" style="width: ${barWidth}%"></div>
+                                    </div>
+                                </div>
+                            ` : '<span class="text-slate-400 italic">null</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-azzurro tabular-nums">
+                            ${r.unitCost > 0 ? fmtEur(r.unitCost) : '<span class="text-slate-400 italic">null</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 text-right tabular-nums">${deltaHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const sumEau = rows.reduce((s, r) => s + r.eau, 0);
+            const sumAss = rows.reduce((s, r) => s + r.assainissement, 0);
+            const sumTax = rows.reduce((s, r) => s + r.taxes, 0);
+            const sumTtc = rows.reduce((s, r) => s + r.totalTtc, 0);
+            const sumVol = rows.reduce((s, r) => s + r.volume, 0);
+            const avgUnit = sumVol > 0 ? sumTtc / sumVol : 0;
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-4 px-4">Total (${rows.length} ligne${rows.length > 1 ? 's' : ''})</td>
+                    <td class="py-4 px-4 text-right text-itGreen tabular-nums">${fmtEur(sumEau)}</td>
+                    <td class="py-4 px-4 text-right text-itRed tabular-nums">${fmtEur(sumAss)}</td>
+                    <td class="py-4 px-4 text-right tabular-nums">${fmtEur(sumTax)}</td>
+                    <td class="py-4 px-4 text-right text-ink tabular-nums">${fmtEur(sumTtc)}</td>
+                    <td class="py-4 px-4 text-right tabular-nums">${fmtNum(sumVol, 2)} m³</td>
+                    <td class="py-4 px-4 text-right text-azzurro tabular-nums">${fmtEur(avgUnit)}</td>
+                    <td class="py-4 px-4 text-right">—</td>
+                </tr>
+            `;
+        }
+
+        /**
+         * Charge un texte CSV dans l'état du tableau de bord
+         */
+        function loadCsvIntoDashboard(csvText, fileName, isDefault = false) {
+            try {
+                const records = parseCsvText(csvText);
+                state.rawRecords = records;
+                populateYearSelectors(records);
+                applyFiltersAndRender();
+
+                const badge = document.getElementById('sourceBadge');
+                const nameEl = document.getElementById('activeFileName');
+                nameEl.textContent = `Source active : ${fileName}`;
+
+                if (isDefault) {
+                    badge.textContent = '33 factures actives';
+                    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-itGreen/10 text-itGreen border border-itGreen/20';
+                } else {
+                    badge.textContent = `CSV importé (${records.length} lignes)`;
+                    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-azzurro/10 text-azzurro border border-azzurro/20';
+                    showToast('Import CSV réussi', `${records.length} période(s) chargée(s) depuis « ${fileName} ».`);
+                }
+            } catch (err) {
+                showToast('Erreur d’import CSV', err.message || 'Format de fichier non reconnu.', 'error');
+            }
+        }
+
+        /**
+         * Exporte la vue filtrée actuelle au format CSV (séparateur ';', décimales ',')
+         */
+        function exportFilteredCsv() {
+            const rows = state.filteredRecords;
+            const header = ['Annee', 'Eau_EUR', 'Assainissement_EUR', 'Taxes_EUR', 'Total_TTC_EUR', 'Consommation_m3', 'Cout_EUR_par_m3'];
+            const lines = [header.join(';')];
+
+            for (const r of rows) {
+                const line = [
+                    `"${r.rawLabel.replace(/"/g, '""')}"`,
+                    r.eau.toFixed(2).replace('.', ','),
+                    r.assainissement.toFixed(2).replace('.', ','),
+                    r.taxes.toFixed(2).replace('.', ','),
+                    r.totalTtc.toFixed(2).replace('.', ','),
+                    r.hasVolume ? r.volume.toFixed(2).replace('.', ',') : '',
+                    r.unitCost > 0 ? r.unitCost.toFixed(2).replace('.', ',') : ''
+                ].join(';');
+                lines.push(line);
+            }
+
+            const sumEau = rows.reduce((s, r) => s + r.eau, 0);
+            const sumAss = rows.reduce((s, r) => s + r.assainissement, 0);
+            const sumTax = rows.reduce((s, r) => s + r.taxes, 0);
+            const sumTtc = rows.reduce((s, r) => s + r.totalTtc, 0);
+            const sumVol = rows.reduce((s, r) => s + r.volume, 0);
+            const avgUnit = sumVol > 0 ? sumTtc / sumVol : 0;
+
+            lines.push([
+                'Total',
+                sumEau.toFixed(2).replace('.', ','),
+                sumAss.toFixed(2).replace('.', ','),
+                sumTax.toFixed(2).replace('.', ','),
+                sumTtc.toFixed(2).replace('.', ','),
+                sumVol.toFixed(2).replace('.', ','),
+                avgUnit.toFixed(2).replace('.', ',')
+            ].join(';'));
+
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `acqua_di_arsale_${state.startYear}_${state.endYear}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Export CSV effectué', 'Le fichier filtré a été téléchargé.');
+        }
+
+        /**
+         * Télécharge le CSV modèle au format français (séparateur ';')
+         */
+        function downloadTemplateCsv() {
+            const template = [
+                'Annee;Eau_EUR;Assainissement_EUR;Taxes_EUR;Total_TTC_EUR;Consommation_m3;Cout_EUR_par_m3',
+                '2025;372,36;311,21;63,20;746,77;123,31;6,06',
+                '2026;168,35;170,08;27,90;366,33;55,00;6,66',
+                'Abo 2026-2027;0,00;72,62;0,00;72,62;;'
+            ].join('\r\n');
+
+            const blob = new Blob(['\uFEFF' + template], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'modele_acqua_di_arsale.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Modèle CSV téléchargé', 'Fichier modèle au format français (;) prêt à l’emploi.');
+        }
+
+        /**
+         * Lecture sécurisée d'un fichier CSV (UTF-8 puis repli ISO-8859-1 pour Excel Windows)
+         */
+        function readCsvFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result || '';
+                if (text.includes('\uFFFD')) {
+                    const fallbackReader = new FileReader();
+                    fallbackReader.onload = (ev) => loadCsvIntoDashboard(ev.target.result || '', file.name, false);
+                    fallbackReader.readAsText(file, 'ISO-8859-1');
+                } else {
+                    loadCsvIntoDashboard(text, file.name, false);
+                }
+            };
+            reader.onerror = () => showToast('Erreur de lecture', 'Impossible de lire ce fichier.', 'error');
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // Initialisation et événements
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'acqua_di_arsale_2011_2027.csv', true);
+
+            const fileInput = document.getElementById('csvFileInput');
+            const dropZone = document.getElementById('dropZone');
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    readCsvFile(e.target.files[0]);
+                }
+                e.target.value = '';
+            });
+
+            document.getElementById('btnTriggerUpload').addEventListener('click', (e) => {
+                e.stopPropagation();
+                fileInput.click();
+            });
+
+            dropZone.addEventListener('click', () => fileInput.click());
+            dropZone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('drop-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('drop-zone-active');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer && e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    readCsvFile(files[0]);
+                }
+            });
+
+            document.getElementById('btnResetDefault').addEventListener('click', () => {
+                loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'acqua_di_arsale_2011_2027.csv', true);
+                showToast('Données restaurées', 'Historique 2011–2027 (33 factures actives) rechargé.');
+            });
+
+            document.getElementById('btnDownloadTemplate').addEventListener('click', downloadTemplateCsv);
+            document.getElementById('btnExportCsv').addEventListener('click', exportFilteredCsv);
+
+            const startSel = document.getElementById('selectStartYear');
+            const endSel = document.getElementById('selectEndYear');
+
+            startSel.addEventListener('change', () => {
+                state.startYear = Number.parseInt(startSel.value, 10);
+                if (state.startYear > state.endYear) {
+                    state.endYear = state.startYear;
+                    endSel.value = String(state.endYear);
+                }
+                applyFiltersAndRender();
+            });
+
+            endSel.addEventListener('change', () => {
+                state.endYear = Number.parseInt(endSel.value, 10);
+                if (state.endYear < state.startYear) {
+                    state.startYear = state.endYear;
+                    startSel.value = String(state.startYear);
+                }
+                applyFiltersAndRender();
+            });
+
+            document.getElementById('toggleIncludeFuture').addEventListener('change', (e) => {
+                state.includeFuture = e.target.checked;
+                applyFiltersAndRender();
+            });
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.preset-btn').forEach(b => {
+                        b.classList.remove('bg-itGreen', 'text-white');
+                        b.classList.add('bg-slate-100', 'text-slate-700');
+                    });
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                    btn.classList.add('bg-itGreen', 'text-white');
+
+                    const years = [...new Set(state.rawRecords.map(r => r.numericYear))].sort((a, b) => a - b);
+                    const preset = btn.dataset.preset;
+
+                    if (preset === 'full-years') {
+                        state.startYear = years.includes(2012) ? 2012 : years[0];
+                        state.endYear = years.includes(2025) ? 2025 : years[years.length - 1];
+                        state.includeFuture = false;
+                        document.getElementById('toggleIncludeFuture').checked = false;
+                    } else if (preset === 'last-5') {
+                        state.startYear = years.includes(2021) ? 2021 : years[Math.max(0, years.length - 5)];
+                        state.endYear = years.includes(2025) ? 2025 : years[years.length - 1];
+                        state.includeFuture = false;
+                        document.getElementById('toggleIncludeFuture').checked = false;
+                    } else {
+                        state.startYear = years[0];
+                        state.endYear = years[years.length - 1];
+                        state.includeFuture = true;
+                        document.getElementById('toggleIncludeFuture').checked = true;
+                    }
+
+                    startSel.value = String(state.startYear);
+                    endSel.value = String(state.endYear);
+                    applyFiltersAndRender();
+                });
+            });
+
+            document.getElementById('tableSearchInput').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderTable();
+            });
+
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const col = th.dataset.sort;
+                    if (state.sortCol === col) {
+                        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        state.sortCol = col;
+                        state.sortDir = col === 'sortKey' ? 'asc' : 'desc';
+                    }
+                    renderTable();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
