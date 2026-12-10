@@ -148,7 +148,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="flex items-start gap-4">
                     <!-- Emblème tricolore -->
-                    <div class="hidden sm:flex flex-col items-center justify-center w-12 h-14 rounded-xl border border-slate-200 shadow-sm bg-carrara p-1.5 shrink-0 mt-1" title="Acqua di ARSALE — Il Tricolore">
+                    <div class="hidden sm:flex flex-col items-center justify-center w-12 h-14 rounded-xl border border-slate-200 shadow-sm bg-carrara p-1.5 shrink-0 mt-1" title="Acqua di Neaux">
                         <div class="w-full h-full rounded-lg overflow-hidden grid grid-cols-3 border border-slate-200/80">
                             <span class="bg-itGreen"></span>
                             <span class="bg-white"></span>
@@ -1307,7 +1307,7 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `acqua_di_arsale_${state.startYear}_${state.endYear}.csv`;
+            a.download = `Base de données.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1331,7 +1331,7 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'modele_acqua_di_arsale.csv';
+            a.download = 'modele.csv';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1364,7 +1364,7 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
 
-            loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'acqua_di_arsale_2011_2027.csv', true);
+            loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'Base de données.csv', true);
 
             const fileInput = document.getElementById('csvFileInput');
             const dropZone = document.getElementById('dropZone');
@@ -1413,7 +1413,7 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
             });
 
             document.getElementById('btnResetDefault').addEventListener('click', () => {
-                loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'acqua_di_arsale_2011_2027.csv', true);
+                loadCsvIntoDashboard(DEFAULT_CSV_CONTENT, 'Base de données.csv', true);
                 showToast('Données restaurées', '16 lignes actives rechargé.');
             });
 
