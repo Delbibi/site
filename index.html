@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acqua di ARSALE — Il Tricolore</title>
+    <title>Acqua di NEAUX</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -163,29 +163,26 @@
                                 <span class="w-1/3 bg-white"></span>
                                 <span class="w-1/3 bg-itRed"></span>
                             </span>
-                            <span class="text-itGreen">Il Tricolore</span>
+                            <span class="text-itGreen">Italia</span>
                             <span class="text-slate-300">&bull;</span>
-                            <span class="text-itRed">Marmo di Carrara</span>
+                            <span class="text-itRed">BARI</span>
                             <span class="text-slate-300">&bull;</span>
                             <span class="text-azzurro">Squadra Azzurra</span>
                         </div>
 
                         <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-                            Acqua di ARSALE
+                            Acqua di NEAUX
                         </h1>
 
                         <p class="text-slate-600 text-sm mt-1.5">
-                            Analisi Storica dei Consumi &amp; Spese Idriche &bull; 2011–2027 &bull; 33 Fatture Attive
+                            Analyse des factures d'eau
                         </p>
                     </div>
                 </div>
 
                 <!-- Boutons d'action -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button id="btnResetDefault" type="button" class="px-3.5 py-2.5 rounded-xl bg-carrara hover:bg-slate-100 text-ink border border-slate-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-itGreen"></i>
-                        <span>Données 2011–2027</span>
-                    </button>
+
 
                     <button id="btnDownloadTemplate" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="file-down" class="w-4 h-4 text-azzurro"></i>
@@ -198,10 +195,7 @@
                         <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv" class="hidden">
                     </label>
 
-                    <button id="btnExportCsv" type="button" class="px-4 py-2.5 rounded-xl bg-itRed hover:bg-[#b5222d] text-white shadow-md shadow-itRed/20 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Exporter CSV</span>
-                    </button>
+
                 </div>
             </div>
         </div>
@@ -227,14 +221,14 @@
                             </span>
                         </div>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Glissez-déposez un fichier <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.csv</code> ou <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.txt</code>. Séparateurs <code class="font-mono">;</code> ou <code class="font-mono">,</code>, virgule ou point décimal, UTF-8 ou ISO-8859-1 supportés. Les lignes <code class="font-mono">Total</code> sont ignorées automatiquement.
+                            Glissez-déposez un fichier <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.csv</code> ou <code class="bg-slate-100 px-1.5 py-0.5 rounded text-ink font-mono">.txt</code>.
                         </p>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span id="activeFileName" class="text-slate-700 font-medium truncate">
-                        Source active : acqua_di_arsale_2011_2027.csv
+                        Source active : Base de données.csv
                     </span>
                     <button type="button" id="btnTriggerUpload" class="text-itGreen font-bold hover:underline shrink-0 ml-2 cursor-pointer">
                         Choisir un fichier &rarr;
@@ -247,20 +241,10 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div class="flex items-center gap-2">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-itRed"></i>
-                        <h2 class="font-serif text-lg font-bold text-ink">Filtres &amp; Périmètre Temporel</h2>
+                        <h2 class="font-serif text-lg font-bold text-ink">Périmètre Temporel</h2>
                     </div>
 
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-preset="all" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-itGreen text-white transition cursor-pointer">
-                            Tout (2011–2027)
-                        </button>
-                        <button type="button" data-preset="full-years" class="preset-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                            Années pleines (2012–2025)
-                        </button>
-                        <button type="button" data-preset="last-5" class="preset-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
-                            5 dernières pleines (2021–2025)
-                        </button>
-                    </div>
+                    
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
@@ -274,12 +258,7 @@
                         <select id="selectEndYear" class="w-full rounded-xl bg-carrara border border-slate-200 px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:border-itGreen"></select>
                     </div>
 
-                    <div>
-                        <label class="inline-flex items-center gap-2.5 w-full cursor-pointer select-none bg-carrara px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 transition">
-                            <input id="toggleIncludeFuture" type="checkbox" checked class="w-4 h-4 rounded accent-itGreen cursor-pointer">
-                            <span class="text-xs font-semibold text-ink">Inclure Abo 2026–2027</span>
-                        </label>
-                    </div>
+
                 </div>
             </div>
         </section>
@@ -489,19 +468,17 @@
                     <span class="w-1/3 bg-white"></span>
                     <span class="w-1/3 bg-itRed"></span>
                 </span>
-                <span class="font-serif italic font-bold text-ink">Acqua di ARSALE — Il Tricolore</span>
-                <span>&bull;</span>
-                <span>2011–2027 &bull; 33 Fatture Attive</span>
+                <span class="font-serif italic font-bold text-ink">Acqua di NEAUX</span>
             </div>
             <div>
-                Analyse locale dans le navigateur &bull; Export CSV pris en charge
+                Analyse locale dans le navigateur
             </div>
         </div>
     </footer>
 
     <script>
         /**
-         * Jeu de données préchargé exact (2011 à 2027, 33 factures actives)
+         * Jeu de données préchargé exact
          * Format CSV français (séparateur point-virgule, virgule décimale)
          */
         const DEFAULT_CSV_CONTENT = `Annee;Eau_EUR;Assainissement_EUR;Taxes_EUR;Total_TTC_EUR;Consommation_m3;Cout_EUR_par_m3
@@ -521,8 +498,7 @@
 2024;332,00;277,31;47,03;656,34;106,50;6,16
 2025;372,36;311,21;63,20;746,77;123,31;6,06
 2026;168,35;170,08;27,90;366,33;55,00;6,66
-Abo 2026-2027;0,00;72,62;0,00;72,62;;
-Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
+
 
         const state = {
             rawRecords: [],
@@ -591,7 +567,7 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
 
         /**
          * Analyse d'un nombre acceptant virgule ou point décimal et espaces insécables
-         * Retourne null si vide / non numérique (ex: m3 null sur Abo 2026-2027)
+         * Retourne null si vide / non numérique
          */
         function parseFlexibleNumber(raw) {
             if (raw === undefined || raw === null) return null;
@@ -1353,13 +1329,13 @@ Total;4888,64;3779,36;669,69;9537,69;1560,00;6,11`;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'modele_acqua_di_arsale.csv';
+            a.download = 'Base de données.csv';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('Modèle CSV téléchargé', 'Fichier modèle au format français (;) prêt à l’emploi.');
+            showToast('Modèle CSV téléchargé', 'Fichier modèle prêt à l’emploi.');
         }
 
         /**
